@@ -1,0 +1,153 @@
+{
+  "theme_strategy": {
+    "mode": "dark",
+    "primary_aesthetic": "The Black Box / Tactical Noir",
+    "emotional_goal": "Mystery, Authority, Revelation, Urgency",
+    "visual_anchors": ["Redacted Text", "Satellite Grids", "Terminal Screens", "Paper Textures"]
+  },
+  "typography": {
+    "font_family_heading": "Unbounded, 'Chivo', sans-serif",
+    "font_family_subheading": "'Space Grotesk', sans-serif",
+    "font_family_body": "'Inter', 'Geist', sans-serif",
+    "font_family_code": "'JetBrains Mono', 'Fira Code', monospace",
+    "rules": [
+      "Headings (H1-H2) must be Unbounded or Chivo. Letter spacing -0.02em.",
+      "Subheadings (H3-H4) must be Space Grotesk. Uppercase often used with wide tracking.",
+      "Metadata/Tags must be JetBrains Mono. Small text-xs or text-sm.",
+      "Body text must be Inter for readability. Leading-relaxed."
+    ],
+    "imports": [
+      "@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700&family=Space+Grotesk:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap');"
+    ]
+  },
+  "colors": {
+    "background": {
+      "default": "#050505",
+      "paper": "#F5F5F0",
+      "card": "#0A0A0A",
+      "surface": "#121212"
+    },
+    "foreground": {
+      "default": "#E5E5E5",
+      "muted": "#A1A1AA",
+      "inverse": "#050505"
+    },
+    "accents": {
+      "primary": "#FF3B30",
+      "secondary": "#22C55E",
+      "alert": "#EF4444",
+      "warning": "#F59E0B",
+      "info": "#3B82F6",
+      "cipher": "#8B5CF6"
+    },
+    "borders": {
+      "subtle": "rgba(255, 255, 255, 0.08)",
+      "strong": "rgba(255, 255, 255, 0.15)",
+      "highlight": "#FF3B30"
+    },
+    "gradients": {
+      "trace_beam": "linear-gradient(90deg, transparent, rgba(255, 59, 48, 0.5), transparent)",
+      "redaction": "linear-gradient(to bottom, #000 40%, #000 60%)"
+    }
+  },
+  "visual_enhancers": {
+    "textures": {
+      "noise": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E\")",
+      "grid": "linear-gradient(to right, #1a1a1a 1px, transparent 1px), linear-gradient(to bottom, #1a1a1a 1px, transparent 1px)"
+    },
+    "shadows": {
+      "glow": "0 0 20px rgba(255, 59, 48, 0.15)",
+      "sharp": "4px 4px 0px rgba(0, 0, 0, 1)"
+    },
+    "radius": {
+      "default": "0px",
+      "soft": "4px",
+      "pill": "9999px"
+    }
+  },
+  "layout_strategies": {
+    "feed": {
+      "type": "Infinite Tape",
+      "width": "max-w-2xl",
+      "alignment": "center",
+      "spacing": "gap-8"
+    },
+    "dashboard": {
+      "type": "Bento Grid",
+      "gap": "gap-4",
+      "columns": "grid-cols-1 md:grid-cols-4 lg:grid-cols-12"
+    },
+    "grid_borders": "Use 'border-r border-white/5' on grid items to create a schematic look."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-white font-bold uppercase tracking-wider text-xs px-6 py-3 hover:bg-red-700 transition-colors sharp-edges",
+      "secondary": "border border-white/20 hover:border-white/50 text-white uppercase tracking-wider text-xs px-6 py-3 transition-colors sharp-edges",
+      "ghost": "text-muted-foreground hover:text-white uppercase tracking-wider text-xs transition-colors"
+    },
+    "cards": {
+      "document": "bg-[#0A0A0A] border border-white/10 hover:border-primary/50 transition-colors p-6 relative overflow-hidden group",
+      "stat": "bg-transparent border-r border-b border-white/5 p-6 flex flex-col justify-between h-32"
+    },
+    "inputs": {
+      "search": "bg-transparent border-b border-white/20 focus:border-primary outline-none text-xl font-light placeholder-white/20 py-4 w-full"
+    },
+    "badges": {
+      "classified": "bg-red-500/10 text-red-500 border border-red-500/20 text-[10px] uppercase tracking-[0.2em] px-2 py-1",
+      "verified": "bg-green-500/10 text-green-500 border border-green-500/20 text-[10px] uppercase tracking-[0.2em] px-2 py-1"
+    }
+  },
+  "image_assets": {
+    "hero_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1765445666581-76c7db6ca705?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "glitch_texture",
+        "description": "Glitching document for overlays"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1581842249675-38847e5e2081?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "map_texture",
+        "description": "Aerial city view for map backgrounds"
+      }
+    ],
+    "people": [
+      {
+        "url": "https://images.unsplash.com/photo-1677679087173-001c61dcbc9d?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "investigator",
+        "description": "Silhouette man for profile/investigator"
+      }
+    ],
+    "documents": [
+      {
+        "url": "https://images.unsplash.com/photo-1648245966023-290760953bbf?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "document_preview",
+        "description": "Paper with numbers for thumbnails"
+      }
+    ]
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover_effects": "hover:translate-x-1 hover:text-primary",
+    "loading": "animate-pulse"
+  },
+  "accessibility": {
+    "contrast_check": "Ensure grey text is at least text-zinc-400 on black backgrounds.",
+    "focus_states": "focus:ring-1 focus:ring-primary focus:ring-offset-2 focus:ring-offset-black"
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS FIRST: Add the Google Fonts import to index.css immediately.",
+    "2. DARK MODE ENFORCED: Ensure 'dark' class is always on html/body or configured in tailwind as default.",
+    "3. NO ROUNDED CORNERS: Default radius is 0px or 2px. Avoid rounded-xl or rounded-2xl unless specifically for pill buttons.",
+    "4. GRID BORDERS: Use the 'grid-borders' strategy for dashboards. Don't use card backgrounds for everything; use borders to define space.",
+    "5. REDACTION STYLE: Use black blocks with 'select-none' to simulate redacted text in UI previews.",
+    "6. USE SONNER: Use sonner for all notifications.",
+    "7. SEARCH BAR: Make the search bar massive and central in the hero, like a command line.",
+    "8. ALIGNMENT: Left align almost everything. Center alignment is for weak marketing, not intel tools."
+  ],
+  "UNIVERSAL_GUIDELINES": {
+    "design_philosophy": "Fusion over Imitation. Emotion First. Content is King.",
+    "anti_patterns": ["Purple/Teal CTAs", "Inter everywhere", "Center-Everything", "Gradient Overload"],
+    "component_reuse": "Prioritize Shadcn, but strip the Vercel look. Make it look like a CLI tool or Bloomberg terminal.",
+    "toasts": "Use 'sonner' for toasts located in /app/frontend/src/components/ui/sonner.tsx"
+  }
+}
