@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, TrendingUp, Menu } from 'lucide-react';
+import { Search, TrendingUp, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const Navbar = () => {
@@ -36,6 +36,15 @@ const Navbar = () => {
             >
               <TrendingUp size={18} />
               <span className="hidden sm:inline">TRENDING</span>
+            </button>
+            
+            <button
+              onClick={() => navigate('/notifications')}
+              className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="nav-notifications-btn"
+            >
+              <Bell size={18} />
+              <span className="hidden sm:inline">ALERTS</span>
             </button>
           </div>
         </div>

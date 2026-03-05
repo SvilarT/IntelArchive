@@ -372,6 +372,15 @@ async def get_crawl_stats():
         "documents_by_agency": by_agency
     }
 
+@api_router.get("/notifications")
+async def get_notifications(limit: int = Query(10, ge=1, le=50)):
+    """Get recent high-interest document notifications."""
+    notifications = await db.notifications.find(
+        {},
+        {"_id": 0}
+    ).sort("notified_at", -1).limit(limit).to_list(limit)
+    return notifications
+
 async def run_crawler_and_analyze(documents_per_source: int = 5):
     """Background task to crawl sources and analyze new documents."""
     try:

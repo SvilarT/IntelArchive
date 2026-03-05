@@ -8,6 +8,12 @@ from .additional_crawlers import (
     DoDCrawler,
     StateDepartmentCrawler
 )
+from .extended_crawlers import (
+    NARACrawler,
+    PresidentialLibrariesCrawler,
+    ColdWarArchiveCrawler,
+    LibraryOfCongressCrawler
+)
 from .orchestrator import CrawlerOrchestrator
 
 __all__ = [
@@ -18,5 +24,9 @@ __all__ = [
     'NationalSecurityArchiveCrawler',
     'DoDCrawler',
     'StateDepartmentCrawler',
+    'NARACrawler',
+    'PresidentialLibrariesCrawler',
+    'ColdWarArchiveCrawler',
+    'LibraryOfCongressCrawler',
     'CrawlerOrchestrator'
 ]

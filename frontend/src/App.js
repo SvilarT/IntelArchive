@@ -7,6 +7,7 @@ import DocumentDetail from '@/pages/DocumentDetail';
 import SearchPage from '@/pages/SearchPage';
 import TrendingPage from '@/pages/TrendingPage';
 import CrawlerAdmin from '@/pages/CrawlerAdmin';
+import NotificationsPage from '@/pages/NotificationsPage';
 import '@/App.css';
 
 const queryClient = new QueryClient();
@@ -21,6 +22,7 @@ function App() {
             <Route path="/document/:id" element={<DocumentDetail />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/trending" element={<TrendingPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/admin/crawler" element={<CrawlerAdmin />} />
           </Routes>
         </BrowserRouter>

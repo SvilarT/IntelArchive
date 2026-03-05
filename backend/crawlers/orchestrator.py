@@ -16,6 +16,12 @@ from .additional_crawlers import (
     DoDCrawler,
     StateDepartmentCrawler
 )
+from .extended_crawlers import (
+    NARACrawler,
+    PresidentialLibrariesCrawler,
+    ColdWarArchiveCrawler,
+    LibraryOfCongressCrawler
+)
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +51,11 @@ class CrawlerOrchestrator:
             FBICrawler(),
             NationalSecurityArchiveCrawler(),
             DoDCrawler(),
-            StateDepartmentCrawler()
+            StateDepartmentCrawler(),
+            NARACrawler(),
+            PresidentialLibrariesCrawler(),
+            ColdWarArchiveCrawler(),
+            LibraryOfCongressCrawler()
         ]
     
     async def connect_db(self):
