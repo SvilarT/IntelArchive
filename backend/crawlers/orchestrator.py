@@ -22,6 +22,25 @@ from .extended_crawlers import (
     ColdWarArchiveCrawler,
     LibraryOfCongressCrawler
 )
+from .additional_sources_1 import (
+    DEAReadingRoomCrawler,
+    ATFArchiveCrawler,
+    SECArchiveCrawler,
+    TreasuryArchiveCrawler,
+    DHSArchiveCrawler,
+    EPAArchiveCrawler,
+    NRCArchiveCrawler,
+    FTCArchiveCrawler
+)
+from .additional_sources_2 import (
+    ICEArchiveCrawler,
+    USAIDArchiveCrawler,
+    CommerceArchiveCrawler,
+    NASAArchiveCrawler,
+    VAArchiveCrawler,
+    EnergyArchiveCrawler,
+    SSAArchiveCrawler
+)
 
 logger = logging.getLogger(__name__)
 
@@ -44,18 +63,36 @@ class CrawlerOrchestrator:
         self.db = None
         self.client = None
         
-        # Initialize all crawlers
+        # Initialize all crawlers (25+ sources)
         self.crawlers = [
+            # Original 6
             CIACrawler(),
             NSACrawler(),
             FBICrawler(),
             NationalSecurityArchiveCrawler(),
             DoDCrawler(),
             StateDepartmentCrawler(),
+            # Extended 4
             NARACrawler(),
             PresidentialLibrariesCrawler(),
             ColdWarArchiveCrawler(),
-            LibraryOfCongressCrawler()
+            LibraryOfCongressCrawler(),
+            # Additional 15+
+            DEAReadingRoomCrawler(),
+            ATFArchiveCrawler(),
+            SECArchiveCrawler(),
+            TreasuryArchiveCrawler(),
+            DHSArchiveCrawler(),
+            EPAArchiveCrawler(),
+            NRCArchiveCrawler(),
+            FTCArchiveCrawler(),
+            ICEArchiveCrawler(),
+            USAIDArchiveCrawler(),
+            CommerceArchiveCrawler(),
+            NASAArchiveCrawler(),
+            VAArchiveCrawler(),
+            EnergyArchiveCrawler(),
+            SSAArchiveCrawler()
         ]
     
     async def connect_db(self):

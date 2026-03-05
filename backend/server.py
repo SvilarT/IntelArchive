@@ -13,6 +13,8 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 import asyncio
 import json
 from crawlers.orchestrator import CrawlerOrchestrator
+from models import User, UserSubscription, DocumentVersion
+from notification_service import NotificationService
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -164,6 +166,7 @@ Be specific, engaging, and highlight what makes this document interesting."""
             }
 
 ai_analyzer = AIAnalyzer()
+notification_service = NotificationService()
 
 # API Routes
 @api_router.get("/")
@@ -380,6 +383,101 @@ async def get_notifications(limit: int = Query(10, ge=1, le=50)):
         {"_id": 0}
     ).sort("notified_at", -1).limit(limit).to_list(limit)
     return notifications
+
+# User subscription management
+@api_router.post("/users/subscribe")
+async def create_subscription(email: str, name: str, subscription_type: str, value: str, notification_method: str = "email"):
+    """Create or update user subscription."""
+    # Find or create user
+    user = await db.users.find_one({"email": email})
+    if not user:
+        user_obj = User(email=email, name=name)
+        user_dict = user_obj.model_dump()
+        user_dict['created_at'] = user_dict['created_at'].isoformat()
+        await db.users.insert_one(user_dict)
+        user_id = user_obj.id
+    else:
+        user_id = user['id']
+    
+    # Create subscription
+    subscription = UserSubscription(
+        user_id=user_id,
+        subscription_type=subscription_type,
+        value=value,
+        notification_method=notification_method
+    )
+    
+    sub_dict = subscription.model_dump()
+    sub_dict['created_at'] = sub_dict['created_at'].isoformat()
+    
+    await db.subscriptions.insert_one(sub_dict)
+    
+    return {"success": True, "subscription_id": subscription.id}
+
+@api_router.get("/users/{email}/subscriptions")
+async def get_user_subscriptions(email: str):
+    """Get all subscriptions for a user."""
+    user = await db.users.find_one({"email": email}, {"_id": 0})
+    if not user:
+        return []
+    
+    subscriptions = await db.subscriptions.find(
+        {"user_id": user['id'], "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    return subscriptions
+
+@api_router.delete("/subscriptions/{subscription_id}")
+async def delete_subscription(subscription_id: str):
+    """Delete a subscription."""
+    result = await db.subscriptions.update_one(
+        {"id": subscription_id},
+        {"$set": {"is_active": False}}
+    )
+    return {"success": result.modified_count > 0}
+
+# Document versioning
+@api_router.get("/documents/{document_id}/versions")
+async def get_document_versions(document_id: str):
+    """Get version history for a document."""
+    versions = await db.document_versions.find(
+        {"document_id": document_id},
+        {"_id": 0}
+    ).sort("version_number", -1).to_list(100)
+    return versions
+
+@api_router.post("/documents/{document_id}/track-change")
+async def track_document_change(document_id: str, changes: List[str], changed_fields: List[str]):
+    """Track a change to a document."""
+    # Get current document
+    current_doc = await db.documents.find_one({"id": document_id}, {"_id": 0})
+    if not current_doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    # Get latest version number
+    latest_version = await db.document_versions.find_one(
+        {"document_id": document_id},
+        {"_id": 0}
+    ).sort("version_number", -1)
+    
+    version_number = (latest_version['version_number'] + 1) if latest_version else 1
+    
+    # Create version record
+    version = DocumentVersion(
+        document_id=document_id,
+        version_number=version_number,
+        changes=changes,
+        changed_fields=changed_fields,
+        previous_content={field: current_doc.get(field) for field in changed_fields}
+    )
+    
+    version_dict = version.model_dump()
+    version_dict['updated_at'] = version_dict['updated_at'].isoformat()
+    
+    await db.document_versions.insert_one(version_dict)
+    
+    return {"success": True, "version": version_number}
 
 async def run_crawler_and_analyze(documents_per_source: int = 5):
     """Background task to crawl sources and analyze new documents."""

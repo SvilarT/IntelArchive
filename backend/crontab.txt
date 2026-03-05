@@ -1,0 +1,9 @@
+# Declassified Intelligence Platform - Cron Jobs
+# Run crawler every 6 hours
+0 */6 * * * cd /app/backend && /usr/bin/python3 run_crawler.py --docs-per-source 3 --analyze >> /var/log/declassified-crawler.log 2>&1
+
+# Daily digest at 9 AM
+0 9 * * * cd /app/backend && /usr/bin/python3 -c "from scheduled_crawler import ScheduledCrawler; import asyncio; crawler = ScheduledCrawler(); asyncio.run(crawler.generate_daily_summary())" >> /var/log/declassified-digest.log 2>&1
+
+# Weekly cleanup of old notifications (keep last 30 days)
+0 2 * * 0 cd /app/backend && /usr/bin/python3 -c "from motor.motor_asyncio import AsyncIOMotorClient; import asyncio; import os; from datetime import datetime, timedelta; async def cleanup(): client = AsyncIOMotorClient(os.environ['MONGO_URL']); db = client[os.environ['DB_NAME']]; cutoff = datetime.utcnow() - timedelta(days=30); await db.notifications.delete_many({'notified_at': {'$lt': cutoff.isoformat()}}); client.close(); asyncio.run(cleanup())" >> /var/log/declassified-cleanup.log 2>&1
