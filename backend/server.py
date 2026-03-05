@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Query, BackgroundTasks
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 import asyncio
 import json
+from crawlers.orchestrator import CrawlerOrchestrator
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -331,6 +332,118 @@ async def get_tags():
 async def get_agencies():
     agencies = await db.documents.distinct("agency")
     return agencies
+
+# Crawler endpoints
+@api_router.post("/crawl/trigger")
+async def trigger_crawl(background_tasks: BackgroundTasks, documents_per_source: int = 5):
+    """Trigger a manual crawl of all sources."""
+    background_tasks.add_task(run_crawler_and_analyze, documents_per_source)
+    return {
+        "message": "Crawl initiated in background",
+        "documents_per_source": documents_per_source
+    }
+
+@api_router.get("/crawl/status")
+async def get_crawl_status():
+    """Get status of unanalyzed documents."""
+    count = await db.raw_documents.count_documents({"analyzed": False})
+    return {
+        "unanalyzed_documents": count
+    }
+
+@api_router.get("/crawl/stats")
+async def get_crawl_stats():
+    """Get crawler statistics."""
+    total_docs = await db.documents.count_documents({})
+    raw_docs = await db.raw_documents.count_documents({})
+    unanalyzed = await db.raw_documents.count_documents({"analyzed": False})
+    
+    # Get documents by agency
+    pipeline = [
+        {"$group": {"_id": "$agency", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}}
+    ]
+    by_agency = await db.documents.aggregate(pipeline).to_list(100)
+    
+    return {
+        "total_documents": total_docs,
+        "raw_documents": raw_docs,
+        "unanalyzed_documents": unanalyzed,
+        "documents_by_agency": by_agency
+    }
+
+async def run_crawler_and_analyze(documents_per_source: int = 5):
+    """Background task to crawl sources and analyze new documents."""
+    try:
+        logger.info("Starting background crawler...")
+        
+        # Run crawler
+        orchestrator = CrawlerOrchestrator(mongo_url, db.name)
+        stats = await orchestrator.crawl_all(documents_per_source=documents_per_source, parallel=True)
+        
+        logger.info(f"Crawler completed: {stats['documents_new']} new documents")
+        
+        # Analyze new documents
+        if stats['documents_new'] > 0:
+            await analyze_unanalyzed_documents()
+        
+    except Exception as e:
+        logger.error(f"Background crawler error: {e}")
+
+async def analyze_unanalyzed_documents():
+    """Analyze raw documents that haven't been processed yet."""
+    try:
+        # Get unanalyzed documents
+        raw_docs = await db.raw_documents.find({"analyzed": False}).to_list(10)
+        
+        for raw_doc in raw_docs:
+            try:
+                # Analyze with AI
+                analysis = await ai_analyzer.analyze_document(
+                    raw_doc['title'],
+                    raw_doc['full_text'],
+                    raw_doc['agency'],
+                    raw_doc['date']
+                )
+                
+                # Create analyzed document
+                document = Document(
+                    title=raw_doc['title'],
+                    agency=raw_doc['agency'],
+                    date=raw_doc['date'],
+                    document_date=raw_doc['date'],
+                    summary=analysis["summary"],
+                    key_takeaways=analysis["key_takeaways"],
+                    highlighted_quote=analysis["highlighted_quote"],
+                    tags=analysis["tags"],
+                    interest_rating=analysis["interest_rating"],
+                    source_url=raw_doc['source_url'],
+                    archive_repository=raw_doc['archive_repository'],
+                    full_text=raw_doc['full_text'],
+                    entities=analysis.get("entities"),
+                    historical_context=analysis.get("historical_context"),
+                    controversy_level=analysis.get("controversy_level")
+                )
+                
+                # Store analyzed document
+                doc_dict = document.model_dump()
+                doc_dict['created_at'] = doc_dict['created_at'].isoformat()
+                await db.documents.insert_one(doc_dict)
+                
+                # Mark raw document as analyzed
+                await db.raw_documents.update_one(
+                    {"id": raw_doc['id']},
+                    {"$set": {"analyzed": True, "analyzed_at": datetime.now(timezone.utc).isoformat()}}
+                )
+                
+                logger.info(f"Analyzed and stored: {raw_doc['title']}")
+                
+            except Exception as e:
+                logger.error(f"Error analyzing document {raw_doc.get('title')}: {e}")
+                continue
+        
+    except Exception as e:
+        logger.error(f"Error in analyze_unanalyzed_documents: {e}")
 
 app.include_router(api_router)
 
