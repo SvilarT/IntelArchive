@@ -41,6 +41,36 @@ from .additional_sources_2 import (
     EnergyArchiveCrawler,
     SSAArchiveCrawler
 )
+from .additional_sources_3 import (
+    JusticeDepartmentCrawler,
+    NTSBArchiveCrawler,
+    CDCArchiveCrawler,
+    DIAArchiveCrawler,
+    GAOReportsCrawler,
+    CongressionalRecordCrawler,
+    MuckRockCrawler
+)
+from .additional_sources_4 import (
+    UKNationalArchivesCrawler,
+    FDAArchiveCrawler,
+    FEMAArchiveCrawler,
+    NineElevenCommissionCrawler,
+    CoastGuardArchiveCrawler
+)
+from .additional_sources_5 import (
+    LaborDepartmentCrawler,
+    InteriorDepartmentCrawler,
+    PatentOfficeCrawler,
+    SecretServiceArchiveCrawler,
+    PostalInspectionCrawler
+)
+from .additional_sources_6 import (
+    AgricultureDepartmentCrawler,
+    EducationDepartmentCrawler,
+    TransportationDepartmentCrawler,
+    ProPublicaArchiveCrawler,
+    ICIJArchiveCrawler
+)
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +93,7 @@ class CrawlerOrchestrator:
         self.db = None
         self.client = None
         
-        # Initialize all crawlers (25+ sources)
+        # Initialize all crawlers (50+ sources)
         self.crawlers = [
             # Original 6
             CIACrawler(),
@@ -77,7 +107,7 @@ class CrawlerOrchestrator:
             PresidentialLibrariesCrawler(),
             ColdWarArchiveCrawler(),
             LibraryOfCongressCrawler(),
-            # Additional 15+
+            # Additional Set 1 (8)
             DEAReadingRoomCrawler(),
             ATFArchiveCrawler(),
             SECArchiveCrawler(),
@@ -86,13 +116,40 @@ class CrawlerOrchestrator:
             EPAArchiveCrawler(),
             NRCArchiveCrawler(),
             FTCArchiveCrawler(),
+            # Additional Set 2 (7)
             ICEArchiveCrawler(),
             USAIDArchiveCrawler(),
             CommerceArchiveCrawler(),
             NASAArchiveCrawler(),
             VAArchiveCrawler(),
             EnergyArchiveCrawler(),
-            SSAArchiveCrawler()
+            SSAArchiveCrawler(),
+            # Additional Set 3 (7)
+            JusticeDepartmentCrawler(),
+            NTSBArchiveCrawler(),
+            CDCArchiveCrawler(),
+            DIAArchiveCrawler(),
+            GAOReportsCrawler(),
+            CongressionalRecordCrawler(),
+            MuckRockCrawler(),
+            # Additional Set 4 (5)
+            UKNationalArchivesCrawler(),
+            FDAArchiveCrawler(),
+            FEMAArchiveCrawler(),
+            NineElevenCommissionCrawler(),
+            CoastGuardArchiveCrawler(),
+            # Additional Set 5 (5)
+            AgricultureDepartmentCrawler(),
+            EducationDepartmentCrawler(),
+            TransportationDepartmentCrawler(),
+            ProPublicaArchiveCrawler(),
+            ICIJArchiveCrawler(),
+            # Additional Set 6 (5)
+            LaborDepartmentCrawler(),
+            InteriorDepartmentCrawler(),
+            PatentOfficeCrawler(),
+            SecretServiceArchiveCrawler(),
+            PostalInspectionCrawler()
         ]
     
     async def connect_db(self):

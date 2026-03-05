@@ -12,6 +12,7 @@ const API = `${BACKEND_URL}/api`;
 const MainFeed = () => {
   const [documents, setDocuments] = useState([]);
   const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
   const { ref, inView } = useInView();
 
   const { data, isLoading, isError } = useQuery({
@@ -20,19 +21,27 @@ const MainFeed = () => {
       const response = await axios.get(`${API}/documents?skip=${page * 20}&limit=20`);
       return response.data;
     },
+    enabled: hasMore,
   });
 
   useEffect(() => {
     if (data) {
-      setDocuments((prev) => [...prev, ...data]);
+      // If we got fewer documents than requested, we've reached the end
+      if (data.length < 20) {
+        setHasMore(false);
+      }
+      // Only add new documents if we got any
+      if (data.length > 0) {
+        setDocuments((prev) => [...prev, ...data]);
+      }
     }
   }, [data]);
 
   useEffect(() => {
-    if (inView && !isLoading) {
+    if (inView && !isLoading && hasMore) {
       setPage((prev) => prev + 1);
     }
-  }, [inView, isLoading]);
+  }, [inView, isLoading, hasMore]);
 
   return (
     <div className="min-h-screen" data-testid="main-feed">
